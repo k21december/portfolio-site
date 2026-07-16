@@ -15,6 +15,17 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Portfolio | Selected Works",
   description: "Personal portfolio highlighting software and hardware engineering projects.",
+  openGraph: {
+    title: "Portfolio | Selected Works",
+    description: "Personal portfolio highlighting software and hardware engineering projects.",
+    images: ["/images/og-default.png"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Portfolio | Selected Works",
+    description: "Personal portfolio highlighting software and hardware engineering projects.",
+    images: ["/images/og-default.png"],
+  },
 };
 
 export default function RootLayout({

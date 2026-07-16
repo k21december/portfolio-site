@@ -19,4 +19,6 @@ export interface Project {
   featured: boolean;
   imagePaths: string[];
   links?: ProjectLink[];
+  workingFeatures?: string[];
+  plannedFeatures?: string[];
 }

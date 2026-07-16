@@ -28,9 +28,8 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
     notFound();
   }
 
-  const heroImage = project.imagePaths && project.imagePaths.length > 0 
-    ? project.imagePaths[0] 
-    : "/images/placeholder.svg";
+  const hasHeroImage = project.imagePaths && project.imagePaths.length > 0;
+  const heroImage = hasHeroImage ? project.imagePaths[0] : null;
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -61,15 +60,17 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           </p>
         </div>
 
-        <div className="relative aspect-[2/1] w-full bg-white/5 rounded-3xl overflow-hidden mb-16 border border-white/10 shadow-2xl">
-          <Image
-            src={heroImage}
-            alt={project.title}
-            fill
-            className="object-cover"
-            priority
-          />
-        </div>
+        {heroImage && (
+          <div className="relative aspect-[2/1] w-full bg-white/5 rounded-3xl overflow-hidden mb-16 border border-white/10 shadow-2xl">
+            <Image
+              src={heroImage}
+              alt={project.title}
+              fill
+              className="object-cover"
+              priority
+            />
+          </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-[1fr_300px] gap-16">
           <div className="space-y-16">
@@ -93,6 +94,34 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
                 ))}
               </ul>
             </section>
+
+            {project.workingFeatures && project.workingFeatures.length > 0 && (
+              <section>
+                <h2 className="text-2xl font-semibold tracking-tight mb-6">Working Today</h2>
+                <ul className="space-y-4">
+                  {project.workingFeatures.map((feature, i) => (
+                    <li key={i} className="flex items-start">
+                      <span className="mr-4 mt-1.5 flex h-2 w-2 shrink-0 rounded-full bg-emerald-400/60"></span>
+                      <span className="text-lg text-muted-foreground">{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {project.plannedFeatures && project.plannedFeatures.length > 0 && (
+              <section>
+                <h2 className="text-2xl font-semibold tracking-tight mb-6">Planned / Roadmap</h2>
+                <ul className="space-y-4">
+                  {project.plannedFeatures.map((feature, i) => (
+                    <li key={i} className="flex items-start">
+                      <span className="mr-4 mt-1.5 flex h-2 w-2 shrink-0 rounded-full border border-foreground/30"></span>
+                      <span className="text-lg text-muted-foreground">{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
             <section>
               <h2 className="text-2xl font-semibold tracking-tight mb-6">Why It Matters</h2>
