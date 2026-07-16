@@ -66,19 +66,19 @@ The product was validated through direct outreach to local merchants and student
     category: "Software",
     status: "In Progress",
     techStack: ["Python", "Kalman Filtering", "Particle Filtering", "State-Space Modeling", "NumPy", "Pandas", "scikit-learn"],
-    shortSummary: "A state-space modeling system estimating biological age from 50+ biomarker channels across 950+ patient visits with RMSE under 0.09 years.",
+    shortSummary: "A state-space modeling system estimating biological age from 50+ biomarker channels across 950+ patient visits with normalized RMSE under 0.09.",
     fullExplanation: `This research project develops a state-space modeling system for estimating biological age from longitudinal clinical and cytokine data. The core challenge is that biological aging is a latent process — it cannot be observed directly, only inferred from measurable biomarkers that are noisy, irregularly sampled, and high dimensional.
 
 The solution is a dual-state Kalman filter architecture that separates slow biological aging dynamics from fast immune system fluctuations, modeling them as coupled processes through the prediction equation. This allows the system to track long-term aging trajectories while remaining responsive to short-term physiological changes.
 
-The data pipeline processes 50+ biomarker channels per subject across 950+ patient visits, handling temporal alignment across irregular sampling intervals — a significant engineering challenge when observations don't arrive on a fixed schedule. The model achieves RMSE under 0.09 years with temporal autocorrelation of ρ ≈ 0.97, meaning predictions are both accurate and temporally consistent.
+The data pipeline processes 50+ biomarker channels per subject across 950+ patient visits, handling temporal alignment across irregular sampling intervals — a significant engineering challenge when observations don't arrive on a fixed schedule. The model achieves normalized RMSE under 0.09 with temporal autocorrelation of ρ ≈ 0.97, meaning predictions are both accurate and temporally consistent.
 
 The statistical techniques used here — Kalman filtering, particle filtering, noise covariance tuning — are the same mathematical foundations used in aerospace navigation, robotics, and financial modeling.`,
     keyFeatures: [
       "Dual-state Kalman filter architecture",
       "50+ biomarker channel processing",
       "950+ patient visit data pipeline",
-      "RMSE under 0.09 years",
+      "normalized RMSE under 0.09",
       "Temporal autocorrelation ρ ≈ 0.97"
     ],
     whyItMatters: "Biological aging is a latent process that can only be inferred from noisy biomarkers. This model uses aerospace-grade statistical techniques to track aging trajectories with sub-0.1-year accuracy.",
