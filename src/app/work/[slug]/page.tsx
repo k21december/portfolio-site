@@ -9,7 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Metadata } from "next";
 
 export function generateStaticParams() {
-  return getAllProjects().map((p) => ({ slug: p.slug }));
+  // flight-controller has its own static route at /work/flight-controller.
+  return getAllProjects().filter((p) => p.slug !== "flight-controller").map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

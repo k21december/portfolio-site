@@ -206,32 +206,19 @@ Political markets turned out to be the structural exception. I built a sentiment
     ]
   },
   {
-    title: "Autonomous Drone Navigation System",
-    slug: "autonomous-drone-navigation",
-    shortTagline: "A GPS/IMU sensor fusion pipeline with Kalman filtering and 50+ Hz PID control for autonomous flight.",
+    title: "ESP32-S3 Flight Controller",
+    slug: "flight-controller",
+    shortTagline: "A quadcopter flight controller: error-state EKF, cascaded PID, a record/replay simulator and a routed KiCad board.",
     category: "Hardware",
-    status: "In Progress",
-    techStack: ["C++", "GPS Module", "IMU", "Kalman Filtering", "PID Control", "Embedded Real-Time Systems", "Sensor Fusion"],
-    shortSummary: "A full autonomous navigation system using Kalman-filtered GPS/IMU fusion and PID stabilization achieving under 5% positional drift.",
-    fullExplanation: `This project is a full autonomous navigation system built from the ground up on embedded hardware. The core is a GPS and IMU sensor fusion pipeline implemented in C++ that combines high-frequency inertial data from the IMU with absolute position fixes from GPS using a Kalman filter — the same mathematical framework used in aerospace guidance systems.
-
-The Kalman filter optimally weights each sensor based on its noise characteristics, producing a state estimate more accurate than either sensor alone. On top of this, a PID control loop running at 50+ Hz provides closed-loop flight stabilization, continuously correcting position and attitude errors in real time.
-
-Tuning the PID gains required extensive empirical testing — balancing responsiveness against stability to achieve under 5% positional drift during autonomous waypoint navigation. The entire system runs on embedded hardware with hard real-time constraints, where timing errors translate directly into physical instability.
-
-This project bridges control theory, signal processing, embedded firmware, and real hardware integration into a single working system.`,
-    keyFeatures: [
-      "GPS/IMU Kalman filter sensor fusion",
-      "50+ Hz PID control loop",
-      "Under 5% positional drift",
-      "Hard real-time embedded constraints",
-      "Empirically tuned flight stabilization"
-    ],
-    whyItMatters: "Autonomous flight demands that control theory, signal processing, and embedded firmware all work together under hard real-time constraints where timing errors become physical instability.",
+    status: "Simulation only",
+    techStack: ["C++17", "CMake", "PlatformIO", "KiCad 9", "Freerouting", "Python", "Error-State EKF", "PID Control"],
+    shortSummary: "C++17 firmware with a 15-state error-state EKF fusing IMU and GPS, a closed-loop simulator with byte-exact record/replay, and a DRC-clean two-layer board. Verified in simulation and by ERC/DRC only; not flown or fabricated.",
+    fullExplanation: "See the dedicated page.",
+    keyFeatures: [],
+    whyItMatters: "",
     featured: false,
-    imagePaths: [
-      "/images/projects/drone.png"
-    ]
+    imagePaths: ["/images/projects/flight-controller/board-3d-angled.png"],
+    links: [{ label: "View Code", url: "https://github.com/k21december/flight-controller" }]
   }
 ];
 
