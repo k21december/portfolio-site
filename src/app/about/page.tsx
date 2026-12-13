@@ -110,7 +110,7 @@ export default function AboutPage() {
               <p className="text-muted-foreground text-sm">Minor in Accounting</p>
             </div>
             <div className="mt-4 sm:mt-0 text-right">
-              <span className="inline-flex px-3 py-1 bg-white/10 text-foreground text-sm font-medium rounded-full">Expected 2028</span>
+              <span className="inline-flex px-3 py-1 bg-white/10 text-foreground text-sm font-medium rounded-full">Expected May 2029</span>
             </div>
           </div>
         </section>
