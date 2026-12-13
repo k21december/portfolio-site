@@ -257,10 +257,25 @@ const metrics: [string, string, string][] = [
   ["Injected outliers rejected", "outliers_rejected", "1"],
 ];
 
+// Board numbers from hardware/DESIGN_REVIEW.md, frame numbers from mechanical/revb-report.json (autonomous-drone repo, branch rev-b).
+const revB: [string, string, string][] = [
+  ["Board outline", "36 × 36 mm, 2 layers", "Edge_Cuts Gerber"],
+  ["Mounting", "30.5 × 30.5 mm M3 stack, four 3.2 mm holes", "KiCad, Onshape"],
+  ["GPS", "Off-board on the mast, JST-GH 6-pin", "schematic"],
+  ["ERC / DRC", "0 errors, 0 unconnected", "kicad-cli"],
+  ["Routing", "Freerouting 2.6.0, 50 vias", "autoroute.py"],
+  ["Wheelbase", "150 mm (75 mm arms), 3-inch props", "Onshape"],
+  ["Motor pattern", "9 × 9 mm M2 (EMAX 1404)", "Onshape"],
+  ["All-up weight", "233.6 g (117.0 g estimated)", "revb-report.json"],
+  ["Thrust-to-weight", "4.19 (4 × 245 gf, 2S bench)", "revb-report.json"],
+];
+
 const limitations = [
   "Nothing has run on hardware. No GPIO, SPI, UART, PWM or loop timing has been measured.",
   "There are no flight logs. Noise densities and PID gains were set against the simulator's own noise model and plant.",
-  "The PCB is autorouted. DRC is clean, but nobody has reviewed the copper by eye or designed the GPS_RF line for 50 Ω.",
+  "The PCB is autorouted. DRC is clean, but nobody has reviewed the copper by eye.",
+  "The frame is CAD only. 117.0 g of the 233.6 g all-up weight is estimates, and 245 gf per motor is EMAX's static 2S bench figure, so the real T/W will be below 4.19.",
+  "The simulator still models 4.2 N per motor (thrust_max_n), above the 2.40 N a 1404 makes on 2S. It was left unchanged because it would shift every sim metric on this page.",
   "There is no magnetometer, so yaw and the z-gyro bias drift in hover. At rest, horizontal accel bias and roll/pitch error look alike to GPS, and the filter only separates them during manoeuvres.",
   "The GPS measurement noise is a fixed config value, not the receiver's reported hAcc/vAcc.",
   "The plant treats thrust as linear in command and ignores propeller aerodynamics.",
@@ -322,7 +337,7 @@ export default function FlightControllerPage() {
         </div>
 
         <div className="relative aspect-[16/10] w-full bg-white/5 rounded-3xl overflow-hidden mb-16 border border-white/10">
-          <Image src={`${IMG}/board-3d-angled.png`} alt="KiCad 3D render of the routed flight-controller board, angled view" fill className="object-cover" priority sizes="(min-width: 896px) 896px, 100vw" />
+          <Image src={`${IMG}/board-revb-top.png`} alt="KiCad 3D render of the routed 36 × 36 mm Rev B flight-controller board, top view" fill className="object-contain p-4" priority sizes="(min-width: 896px) 896px, 100vw" />
         </div>
 
         <div className="space-y-20">
@@ -330,8 +345,9 @@ export default function FlightControllerPage() {
             <H2 id="overview">Overview</H2>
             <p className={P}>
               A quadcopter flight controller designed end to end: C++17 firmware for an ESP32-S3 with a 15-state error-state EKF that fuses an
-              ICM-42688-P IMU with a u-blox NEO-M8N GPS, a cascaded PID controller and X-quad mixer, a desktop software-in-the-loop simulator that
-              runs the same <code className={code}>flightStep</code> function the firmware calls, and a routed two-layer KiCad 9 board. The
+              ICM-42688-P IMU with a u-blox M8N-class GPS, a cascaded PID controller and X-quad mixer, a desktop software-in-the-loop simulator that
+              runs the same <code className={code}>flightStep</code> function the firmware calls, a routed two-layer 36 × 36 mm KiCad 9 board
+              (Rev B) on the standard 30.5 × 30.5 mm M3 stack, and a 3-inch Onshape frame for it. The
               simulator can record every sensor input and replay it with byte-identical output, and one script runs the build, tests, sim, firmware
               compile, ERC and DRC.
             </p>
@@ -343,22 +359,58 @@ export default function FlightControllerPage() {
           </section>
 
           <section>
-            <H2 id="visuals">Board, schematic and architecture</H2>
+            <H2 id="rev-b">Rev B at a glance</H2>
+            <p className={`${P} mb-4`}>
+              Rev B shrinks the board from Rev A&apos;s 84 × 124 mm to fit the standard 30.5 mm stack, so a 4-in-1 ESC and an off-the-shelf frame
+              bolt straight on. The GPS moved off the board to a module on the frame&apos;s mast: a NEO module, U.FL and 50 Ω line don&apos;t fit
+              on 36 × 36 mm, and the antenna hears the sky better 65 mm above the top plate, away from motor wires and the ESP32&apos;s radio. It
+              plugs into a latching JST-GH 6-pin in the Pixhawk pin order that mast modules already use.
+            </p>
+            <p className={`${P} mb-8`}>
+              The frame was rebuilt around it: 75 mm arms, a 9 × 9 mm M2 pattern for EMAX ECO Micro 1404 motors, and plates drilled for the
+              same stack. Thrust-to-weight is 4 × 245 gf (EMAX&apos;s 2S bench figure) over the 233.6 g all-up weight, so T/W = 4.19. Rev A
+              stays in git history as the previous revision.
+            </p>
+            <div className="overflow-x-auto rounded-2xl border border-white/10">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-white/5 text-foreground/60 uppercase tracking-wider text-xs">
+                  <tr>
+                    <th className="px-4 py-3 font-semibold">Item</th>
+                    <th className="px-4 py-3 font-semibold">Rev B</th>
+                    <th className="px-4 py-3 font-semibold hidden sm:table-cell">Source</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5">
+                  {revB.map(([label, value, source]) => (
+                    <tr key={label}>
+                      <td className="px-4 py-3 text-muted-foreground">{label}</td>
+                      <td className="px-4 py-3 text-foreground">{value}</td>
+                      <td className="px-4 py-3 font-mono text-xs text-foreground/50 hidden sm:table-cell">{source}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section>
+            <H2 id="visuals">Board, frame, schematic and architecture</H2>
             <div className="space-y-10">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <Figure src={`${IMG}/board-3d-top.png`} alt="KiCad 3D render, top view" caption="3D render, top (kicad-cli pcb render). 84 × 126 mm, two layers." />
-                <Figure src={`${IMG}/board-3d-angled.png`} alt="KiCad 3D render, angled view" caption="3D render, angled. ESP32-S3 module at the top, IMU (U2) below it, GPS (U3) at right, buck and diode-OR at lower right." />
+                <Figure src={`${IMG}/board-revb-top.png`} alt="KiCad 3D render of the Rev B board, top" caption="Top (kicad-cli pcb render). 36 × 36 mm. ESP32-S3 module with its antenna at the top edge, GPS connector J3 at left, ESC connector J4 at right, M3 stack holes in the corners." ratio="aspect-square" />
+                <Figure src={`${IMG}/board-revb-bottom.png`} alt="KiCad 3D render of the Rev B board, bottom" caption="Bottom. IMU (U2) near the board centre, 3.3 V buck and diode-OR, USB-C at the bottom edge." ratio="aspect-square" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <Figure src={`${IMG}/copper-front.svg`} alt="Front copper layer" caption="Front copper (F.Cu) with board outline. GND is poured on both sides." light ratio="aspect-[2/3]" />
-                <Figure src={`${IMG}/copper-back.svg`} alt="Back copper layer, mirrored" caption="Back copper (B.Cu), mirrored as seen from below." light ratio="aspect-[2/3]" />
+                <Figure src={`${IMG}/copper-revb-front.svg`} alt="Front copper layer" caption="Front copper (F.Cu). GND is poured on both sides; the antenna and M3 holes have copper keepouts." light ratio="aspect-square" />
+                <Figure src={`${IMG}/copper-revb-back.svg`} alt="Back copper layer, seen from the top" caption="Back copper (B.Cu), seen through the board from the top (not mirrored)." light ratio="aspect-square" />
               </div>
               <figure className="space-y-3">
-                <a href={`${IMG}/schematic.png`} target="_blank" className="block relative aspect-[297/210] w-full rounded-2xl overflow-hidden border border-white/10 bg-neutral-100">
-                  <Image src={`${IMG}/schematic.png`} alt="Rev A.1 schematic" fill className="object-contain" sizes="(min-width: 896px) 896px, 100vw" />
+                <a href={`${IMG}/schematic-revb.png`} target="_blank" className="block relative aspect-[297/210] w-full rounded-2xl overflow-hidden border border-white/10 bg-neutral-100">
+                  <Image src={`${IMG}/schematic-revb.png`} alt="Rev B schematic" fill className="object-contain" sizes="(min-width: 896px) 896px, 100vw" />
                 </a>
-                <figcaption className="text-sm text-muted-foreground">Rev A.1 schematic (click for full size). ERC: 0 errors, 0 warnings.</figcaption>
+                <figcaption className="text-sm text-muted-foreground">Rev B schematic (click for full size). ERC: 0 errors, 0 warnings.</figcaption>
               </figure>
+              <Figure src={`${IMG}/frame-revb-iso.png`} alt="Onshape render of the Rev B 3-inch frame with the GPS mast" caption="Rev B frame (Onshape, rendered from the measured solids). 150 mm wheelbase, 56 × 56 mm top plate on the 30.5 mm stack, 9 × 9 mm motor mounts, GPS pad 65 mm above the top plate." light ratio="aspect-[4/3]" />
               <figure className="space-y-3">
                 <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
                   {/* eslint-disable-next-line @next/next/no-img-element -- intrinsic-size SVG, nothing to optimize */}
@@ -460,11 +512,24 @@ export default function FlightControllerPage() {
                 byte.
               </p>
               <p className={P}>
-                <span className="text-foreground font-medium">ERC/DRC, autoroute, fixes.</span>{" "}The PCB was re-placed for the A.1 netlist; a stale
+                <span className="text-foreground font-medium">Rev A ERC/DRC, autoroute, fixes.</span>{" "}The PCB was re-placed for the A.1 netlist; a stale
                 ground-pour fill was behind all 51 starting DRC errors. Routing was scripted: export Specctra DSN through the pcbnew API, run
                 Freerouting headless, import the result. Freerouting reported zero violations, but KiCad DRC still found 7 errors and 4 unconnected
                 pads, mostly at the IMU&apos;s 0.5 mm-pitch pads. A second script fixed those (a ground strap under the IMU, a necked-down clock trace,
                 starved thermals) without loosening any rule, ending at 0 errors and 0 unconnected.
+              </p>
+              <p className={P}>
+                <span className="text-foreground font-medium">Rev B board.</span>{" "}The GPS, U.FL and RF parts came off, the motor headers
+                became one JST-SH cable to a 4-in-1 ESC, and a script re-placed everything on a 36 × 36 mm outline with the four stack holes.
+                This time the router was given KiCad&apos;s 0.3 mm edge clearance and a 0.2 mm neck width up front, so Freerouting&apos;s result
+                passed DRC with no copper fixes; a second script only added the ground pours and moved silkscreen. It stayed two layers because
+                routing completed on two, and without the RF line there was no reason to pay for four.
+              </p>
+              <p className={P}>
+                <span className="text-foreground font-medium">Rev B frame.</span>{" "}The Onshape frame is built from a Python script over the
+                REST API, so it was rebuilt in the same document after saving the old one as a version. A read-only check measures the
+                regenerated solids (not the variables): motor axes at 75 mm, the 9 × 9 mm bolt squares, prop clearance and part volumes, and
+                writes the all-up weight and T/W into a JSON report that the docs quote.
               </p>
               <p className={P}>
                 <span className="text-foreground font-medium">check.sh and CI.</span>{" "}<code className={code}>scripts/check.sh</code> runs build,
@@ -472,7 +537,7 @@ export default function FlightControllerPage() {
                 with a KiCad 9 container job; so far it has only been checked to parse, not run on GitHub.
               </p>
               <p className={P}>
-                <span className="text-foreground font-medium">Tools.</span>{" "}C++17, CMake, PlatformIO, KiCad 9, Freerouting, Python, and AI coding
+                <span className="text-foreground font-medium">Tools.</span>{" "}C++17, CMake, PlatformIO, KiCad 9, Freerouting, Onshape, Python, and AI coding
                 tools (Claude Code).
               </p>
             </div>

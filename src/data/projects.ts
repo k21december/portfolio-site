@@ -208,16 +208,16 @@ Political markets turned out to be the structural exception. I built a sentiment
   {
     title: "ESP32-S3 Flight Controller",
     slug: "flight-controller",
-    shortTagline: "A quadcopter flight controller: error-state EKF, cascaded PID, a record/replay simulator and a routed KiCad board.",
+    shortTagline: "A quadcopter flight controller: error-state EKF, cascaded PID, a record/replay simulator, a routed 36 × 36 mm KiCad board and a 3-inch frame.",
     category: "Hardware",
     status: "Simulation only",
-    techStack: ["C++17", "CMake", "PlatformIO", "KiCad 9", "Freerouting", "Python", "Error-State EKF", "PID Control"],
-    shortSummary: "C++17 firmware with a 15-state error-state EKF fusing IMU and GPS, a closed-loop simulator with byte-exact record/replay, and a DRC-clean two-layer board. Verified in simulation and by ERC/DRC only; not flown or fabricated.",
+    techStack: ["C++17", "CMake", "PlatformIO", "KiCad 9", "Freerouting", "Onshape", "Python", "Error-State EKF", "PID Control"],
+    shortSummary: "C++17 firmware with a 15-state error-state EKF fusing IMU and GPS, a closed-loop simulator with byte-exact record/replay, and a DRC-clean two-layer 36 × 36 mm board (Rev B) on the 30.5 × 30.5 mm M3 stack, with the GPS off-board on the mast. The 150 mm-wheelbase 3-inch frame comes to 233.6 g AUW, T/W 4.19 (CAD and bench figures). Verified in simulation and by ERC/DRC only; not flown or fabricated.",
     fullExplanation: "See the dedicated page.",
     keyFeatures: [],
     whyItMatters: "",
     featured: false,
-    imagePaths: ["/images/projects/flight-controller/board-3d-angled.png"],
+    imagePaths: ["/images/projects/flight-controller/board-revb-top.png"],
     links: [{ label: "View Code", url: "https://github.com/k21december/flight-controller" }]
   }
 ];
