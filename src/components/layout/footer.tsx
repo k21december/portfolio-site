@@ -6,7 +6,7 @@ export function Footer() {
     <footer className="border-t border-white/5 py-12 mt-20">
       <div className="container mx-auto px-6 flex flex-col md:flex-row items-center justify-between max-w-5xl gap-6">
         <p className="text-sm text-muted-foreground">
-          © {new Date().getFullYear()} Designed & Built Local. All rights reserved.
+          © {new Date().getFullYear()} Krishaan Somwanshi
         </p>
         <div className="flex items-center gap-4">
           <Link href="https://github.com/k21december" target="_blank" className="p-2 text-muted-foreground hover:text-foreground transition-colors rounded-full hover:bg-white/5">

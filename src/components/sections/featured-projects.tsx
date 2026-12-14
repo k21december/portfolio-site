@@ -11,7 +11,7 @@ export function FeaturedProjects() {
       <div className="flex items-center justify-between mb-12">
         <h2 className="text-3xl font-semibold tracking-tight">Featured Work</h2>
         <Link
-          href="/projects"
+          href="/work"
           className="group flex items-center text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
         >
           View all <ArrowRight className="ml-1 w-4 h-4 transition-transform group-hover:translate-x-1" />

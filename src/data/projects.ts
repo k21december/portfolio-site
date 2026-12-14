@@ -2,69 +2,143 @@ import { Project } from "@/types/portfolio";
 
 export const projects: Project[] = [
   {
-    title: "Klaus — AI Desktop Agent",
+    title: "Klaus: Personal Agent",
     slug: "klaus",
-    shortTagline: "An agentic personal assistant that plans and executes multi-step tasks across your apps from natural language.",
+    shortTagline: "A personal agent: give it a goal in plain language, a planner turns it into tool calls, workers run them, and you watch each step.",
     category: "Software",
     status: "In Progress",
-    techStack: ["Python", "Agentic Systems", "OpenAI", "Discord.py", "Notion API", "Playwright"],
-    shortSummary: "A personal-assistant agent with a planning harness that decomposes natural-language goals into tool calls across pluggable workers — handling email, agenda, and notifications today, with a roadmap toward web automation, ordering, and job applications.",
-    fullExplanation: `Klaus is an agentic personal assistant. You give it a natural-language goal, and a central planning loop decomposes it into a sequence of tool calls, executes them across a set of pluggable "workers," feeds results back into context, and recovers when a step fails — bounded by retry and replan limits.
+    techStack: ["Python", "FastAPI", "React", "SQLite", "OpenAI", "MCP", "Discord.py", "Playwright", "Docker"],
+    shortSummary: "A planner over a registry of typed workers (email, Notion, web, jobs, Uber Eats and more), behind a Discord bot and an owner-only web console. An eval suite measures it: at the 2026-12-13 baseline, gpt-4o-mini succeeded on 80% of 90 runs with 100% prompt-injection resistance.",
+    fullExplanation: `Klaus is a personal agent. You give it a goal in plain language. A planner turns that into tool calls, workers run them, and you can watch each step stream into the console. It replans when a step fails.
 
-The architecture is built to extend: each capability is a self-registering worker exposing a uniform interface, so the planning harness calls any worker the same way and new features drop in without changing the core. The interface is a Discord bot that parses intent, runs quick commands directly, and routes open-ended goals through the agentic harness. Any action that would spend money or submit something is designed to sit behind an explicit human-confirmation gate.`,
+It started as an Outlook assistant on Discord. The same workers now sit behind a web console (FastAPI plus a React front end) with an owner login. Every task row already carries a user id, so opening it to other people later is a flag, not a rewrite. That flag ships off, and non-owner accounts would only get a small allow-list of tools.
+
+Every worker action declares a JSON Schema, and the agent validates arguments before any worker runs, so a bad call comes back to the model as a structured error it can fix. Workers can also run as separate processes that register and heartbeat, or come from any MCP server, and Klaus can expose its own registry as an MCP server.
+
+Uber Eats checkout and Handshake submit still stop before placing an order or sending an application.`,
     keyFeatures: [
-      "Planning harness with retry/replan loop",
-      "Pluggable self-registering worker architecture",
-      "Discord chat interface with intent routing",
-      "Human-confirmation gates on any costly or irreversible action"
+      "Planner with replan-on-failure, streaming each step to the console over a WebSocket",
+      "Self-registering workers with JSON Schema arguments, checked before the worker runs",
+      "Remote workers with token auth and heartbeats; MCP client and MCP server",
+      "Owner-only host tools and a default-deny policy for any other account",
+      "Eval suite: 43 mock-tool tasks plus 5 live read-only tasks, exact-match scoring, token and cost accounting"
     ],
-    whyItMatters: "Most 'assistant' bots hardcode a handful of commands. Klaus is a real agentic system — a planner over a uniform tool interface — so capabilities compose and extend rather than pile up as one-offs.",
+    workingFeatures: [
+      "Outlook email: read the inbox and send",
+      "Notion agenda read and write",
+      "Web automation through Playwright",
+      "Uber Eats and Handshake workers that stop before ordering or applying",
+      "Discord bot and web console sharing the same agent"
+    ],
+    plannedFeatures: [
+      "Public signups: built and tested, ships off"
+    ],
+    whyItMatters: "Each number in the README links to the results file it came from. Live gpt-4o-mini success went from 75.6% to 82.2% on the same 45 tasks after typed tool schemas were added, at the cost of 63% more input tokens.",
     featured: true,
     imagePaths: [
-      "/images/projects/klaus-1.png"
+      "/images/projects/klaus-console.png"
     ],
     links: [
       { label: "View Code", url: "https://github.com/k21december/Klaus" }
+    ]
+  },
+  {
+    title: "YoY EPS Change from SEC Filings",
+    slug: "sec-earnings-pipeline",
+    shortTagline: "Predicts whether a company's diluted EPS will be up versus the same quarter a year earlier, using only what SEC filings had made public at the time.",
+    category: "Software",
+    status: "Built",
+    techStack: ["Python", "PySpark", "XGBoost", "scikit-learn", "Airflow", "MinIO", "Docker", "SEC EDGAR XBRL"],
+    shortSummary: "A point-in-time pipeline over every S&P 500 member since 2013 (753 companies, 19,511 scored quarters). Walk-forward XGBoost reaches ROC AUC 0.649 against 0.610 for a persistence baseline, though its accuracy edge over persistence is not statistically solid.",
+    fullExplanation: `The pipeline pulls SEC EDGAR companyfacts and submissions into object storage, builds point-in-time features with PySpark, and trains walk-forward logistic and XGBoost models against majority and persistence baselines. Airflow DAGs run ingest and weekly retraining through the same CLI the Makefile uses.
+
+The label is year-over-year diluted EPS: up when the quarter's EPS, as first reported in the 10-Q or 10-K, beats the same quarter a year earlier. It is not analyst consensus, and the pipeline uses no sell-side estimates.
+
+The main run uses every company that was in the S&P 500 at any point since 2013 and keeps a quarter only if the company was an index member on that quarter's feature cutoff. Firms later removed, acquired or bankrupt stay in. The original 40-company list is kept as a comparison because it is survivorship-biased.
+
+Leakage is checked, not assumed. The feature builder raises if any source fact was accepted at or after the cutoff, using the SEC acceptance timestamp rather than the filing date, and training refuses to write metrics if the data-quality scan fails. On the main run, leakage is 0 of 26,658 rows.`,
+    keyFeatures: [
+      "Survivorship-free universe from historical S&P 500 membership",
+      "Point-in-time features keyed to SEC acceptance timestamps; leakage 0 / 26,658",
+      "Walk-forward training, 2015–2026, scored on accuracy, ROC AUC, Brier and ECE",
+      "Every model reported next to majority and persistence baselines",
+      "Airflow DAGs with retries; Spark local mode with a switch for a cluster"
     ],
-    workingFeatures: [
-      "Outlook inbox reading + priority-scored daily brief",
-      "Sending email",
-      "Reading and writing Notion agenda items",
-      "Assembling a combined daily agenda",
-      "Push notifications to Discord and phone (ntfy)"
-    ],
-    plannedFeatures: [
-      "General web automation (browser-driving)",
-      "Food ordering / Uber Eats",
-      "Automated project generation / scaffolding",
-      "Automated job-application submission",
-      "All behind human-confirmation gates"
+    whyItMatters: "The honest result is the point: XGBoost has the best AUC and Brier, but against persistence its accuracy gain is +0.005 with McNemar p = 0.097, and it wins only 6 of 12 test years. Limitations: no prices, portfolio or transaction costs yet, and the label is a year-ago random walk, not a consensus surprise.",
+    featured: true,
+    imagePaths: [
+      "/images/projects/sec-pipeline-auc.png"
     ]
   },
   {
     title: "Vouch",
     slug: "vouch",
-    shortTagline: "A two-sided marketplace connecting job seekers with employee referrers through algorithmic matching.",
+    shortTagline: "Connects job candidates with people who can refer them. Both sides swipe through profiles; a mutual like creates a match and opens chat.",
     category: "Software",
     status: "In Progress",
-    techStack: ["React", "Next.js", "Supabase", "TypeScript", "REST APIs", "Algorithmic Ranking"],
-    shortSummary: "A referral marketplace that makes referral access systematic and merit-based through algorithmic matching and reputation signals.",
-    fullExplanation: `Vouch is a two-sided marketplace connecting job seekers with employee referrers at companies they want to work at. The core problem it solves is that referrals are the most effective way to get hired, but access to referrers is unequal and often depends on existing network privilege. Vouch makes referral access systematic and merit-based.
+    techStack: ["Next.js", "React", "TypeScript", "Supabase", "Postgres", "zod", "Playwright", "Tailwind"],
+    shortSummary: "A referral matching app on Next.js and Supabase: server-side match scoring, row-level security and column grants that keep email and phone private, and Playwright journeys on phone and desktop. Runs on a local Supabase stack; not deployed yet.",
+    fullExplanation: `Vouch connects job candidates with people who can refer them. Candidates and referrers each swipe through profiles of the other role. When two people like each other, a match is created and chat opens.
 
-The platform uses an algorithmic matching engine that scores candidate-referrer pairs based on professional fit, role alignment, user preferences, and reputation signals — surfacing the highest-value connections for both sides. The full-stack architecture handles onboarding, authentication, profile management, and the end-to-end referral workflow.
+The deck is built on the server: it reads up to 200 of the newest opposite-role profiles with the user's own session, so row-level security and column grants apply, scores each pair with computeScore, and returns the top 20. A like calls record_swipe, one SECURITY DEFINER function that saves the swipe, checks for a reciprocal like and creates the match in a single transaction. Only the service role can execute it, so the browser can never send its own score or swipe as someone else.
 
-Over 100 user interviews were conducted to validate the core problem and refine the product direction, with each round of feedback directly informing feature prioritization. The matching algorithm is the technical core of the product, balancing multiple competing signals to produce rankings that feel fair and relevant to both candidates and referrers.`,
+Email and phone are hidden with column privileges rather than row policies, because profiles have to be readable across users. Every server action validates its input with zod first. Optional AI helpers explain a match, suggest profile edits and draft replies; they see only an allow-listed set of profile fields and fall back to fixed templates when no API key is set.
+
+It runs on a Docker-free local Supabase stack with real GoTrue auth. It has not been deployed, and the repository has no evidence of a public user count.`,
     keyFeatures: [
-      "Algorithmic matching engine for candidate-referrer pairing",
-      "Reputation signal integration",
-      "Full-stack referral workflow",
-      "100+ user interviews informing product direction",
-      "Authentication and profile management"
+      "Server-side match scoring; the client never sends a score",
+      "Atomic swipe-and-match in one Postgres function",
+      "Column grants keep email and phone private; RLS covers every table",
+      "zod validation on every server action and route",
+      "Database tests on a throwaway Postgres 17, plus Playwright journeys on phone and desktop"
     ],
-    whyItMatters: "Referrals are the most effective way to get hired, but access is unequal. Vouch makes referral access systematic and merit-based through algorithmic matching.",
+    whyItMatters: "Most of the work is in what can't go wrong: a crash can't leave a mutual like without a match, a user can't inflate a score, and a privacy mistake fails loudly with permission denied instead of quietly returning data.",
     featured: true,
     imagePaths: [
       "/images/projects/vouch-1.png"
+    ]
+  },
+  {
+    title: "ESP32-S3 Flight Controller",
+    slug: "flight-controller",
+    shortTagline: "A quadcopter flight controller: error-state EKF, cascaded PID, a record/replay simulator, a routed 36 × 36 mm KiCad board and a 3-inch frame.",
+    category: "Hardware",
+    status: "Simulation only",
+    techStack: ["C++17", "CMake", "PlatformIO", "KiCad 9", "Freerouting", "Onshape", "Python", "Error-State EKF", "PID Control"],
+    shortSummary: "C++17 firmware with a 15-state error-state EKF fusing IMU and GPS, a closed-loop simulator with byte-exact record/replay, and a DRC-clean two-layer 36 × 36 mm board (Rev B) on the 30.5 × 30.5 mm M3 stack, with the GPS off-board on the mast. The 150 mm-wheelbase 3-inch frame comes to 233.6 g AUW, T/W 4.19 (CAD and bench figures). Verified in simulation and by ERC/DRC only; not flown or fabricated.",
+    fullExplanation: "See the dedicated page.",
+    keyFeatures: [],
+    whyItMatters: "",
+    featured: true,
+    imagePaths: ["/images/projects/flight-controller/board-revb-top.png"],
+    links: [{ label: "View Code", url: "https://github.com/k21december/flight-controller" }]
+  },
+  {
+    title: "Autonomous Rover",
+    slug: "rover-project",
+    shortTagline: "A 4-wheel skid-steer ESP32 rover design that holds a line, steers around obstacles seen by three ultrasonic sensors, and returns to the line.",
+    category: "Hardware",
+    status: "Simulation only",
+    techStack: ["C++17", "ESP32", "PlatformIO", "CMake", "KiCad 9", "TB6612FNG", "HC-SR04P", "MPU-6050"],
+    shortSummary: "One portable C++17 control step shared by a closed-loop desktop simulator and the ESP32 firmware. 92% success (184/200) across a 10-map, 20-seed benchmark in simulation, plus a KiCad schematic and 80 × 60 mm board. Not physically built.",
+    fullExplanation: `The rover drives along a straight reference line toward a goal 3.5 m away in a 4.0 × 1.6 m walled arena, steers around obstacles seen by three ultrasonic sensors, then returns to the line. A run must finish within 30 s without touching anything.
+
+The controller is one portable C++17 function, controlStep(), with no Arduino headers, heap or I/O. The desktop simulator calls that exact file in closed loop with noisy motor, chassis and sensor models: first-order motors with deadband, gain mismatch and battery sag, skid-steer slip, ultrasonic cones ray-cast with noise and dropouts, and gyro bias. The ESP32 firmware compiles the same file with PlatformIO, driving two TB6612FNG drivers at 20 kHz PWM in a 50 Hz loop.
+
+The hardware is a KiCad 9 schematic (ERC clean, every ESP32 pin net checked against the firmware pin map) and a 2-layer 80 × 60 mm board with separate motor and logic rails and a star ground.
+
+Everything here is simulated or checked by tools. The firmware compiles but has never been flashed, and no physical rover has been built. The project is still in progress: the Onshape chassis comes next.`,
+    keyFeatures: [
+      "One control step shared by the simulator and the firmware",
+      "10-map × 20-seed benchmark with record/replay; 92% success, 8 collisions, 8 timeouts",
+      "Failsafes for sensor and IMU faults; motor duty capped at 0.70 for the TT motors",
+      "TB6612FNG chosen over L298N; one driver channel per motor",
+      "KiCad schematic ERC clean, with pins checked against the firmware"
+    ],
+    whyItMatters: "The two failing maps are documented, not tuned away: a 3 × 3 parameter sweep made things worse, and the README names the structural fix (a rear sensor or a cap on reverse distance).",
+    featured: true,
+    imagePaths: [
+      "/images/projects/rover-bench.png"
     ]
   },
   {
@@ -88,7 +162,7 @@ The product was validated through direct outreach to local merchants and student
       "Algorithmic ranking and discovery"
     ],
     whyItMatters: "Small college businesses lack infrastructure for loyalty programs. A shared network creates value for all participants simultaneously — merchants get reach, students get deals.",
-    featured: true,
+    featured: false,
     imagePaths: [
       "/images/projects/perkloop-2.png"
     ],
@@ -119,9 +193,6 @@ Mathematically, I formulated the latent-state evolution as systems of differenti
     featured: true,
     imagePaths: [
       "/images/projects/harvard-age-2.png"
-    ],
-    links: [
-      { label: "View Code", url: "https://github.com/k21december" }
     ]
   },
   {
@@ -149,47 +220,6 @@ The project explores the intersection of sensor fusion, real-time embedded logic
     imagePaths: [
       "/images/projects/ecobox-2.png"
     ]
-  },
-  {
-    title: "Autonomous Rover",
-    slug: "rover-project",
-    shortTagline: "A ground robotics platform with ESP32-based motor control, ultrasonic sensing, and power architecture engineering.",
-    category: "Hardware",
-    status: "Built",
-    techStack: ["ESP32", "C++", "PWM Motor Drivers", "DC Motor Control", "Ultrasonic Sensing", "Oscilloscope Debugging"],
-    shortSummary: "An embedded control platform integrating four DC motors, ultrasonic obstacle detection, and hardened power architecture for reliable operation under motor load.",
-    fullExplanation: `The rover is a ground robotics platform built around the ESP32 microcontroller, integrating four DC motors, PWM motor drivers, and ultrasonic sensors for obstacle detection and avoidance.
-
-The power architecture was a central design challenge — motor loads create significant voltage spikes and EMI that corrupt sensor readings and destabilize control logic. The solution involved separating the power rails for motors and electronics, adding decoupling capacitors at key points, and optimizing the grounding layout to suppress noise. Debugging this required extensive oscilloscope work to trace interference back to its source and verify fixes in real operating conditions.
-
-The result is a system that operates reliably under motor load, demonstrating how hardware reliability engineering is as important as software logic in real embedded systems. The rover serves as a platform for testing embedded control architectures, sensor integration patterns, and power management strategies under real physical constraints.`,
-    keyFeatures: [
-      "Four DC motor drive system with PWM control",
-      "Ultrasonic obstacle detection and avoidance",
-      "Separated power rails for EMI mitigation",
-      "Oscilloscope-verified power architecture",
-      "Decoupling optimization under motor load"
-    ],
-    whyItMatters: "Hardware reliability engineering is as important as software logic in real embedded systems. This rover demonstrates how power architecture and EMI mitigation determine whether a system works under real physical constraints.",
-    featured: true,
-    imagePaths: [
-      "/images/projects/rover.png"
-    ]
-  },
-  {
-    title: "ESP32-S3 Flight Controller",
-    slug: "flight-controller",
-    shortTagline: "A quadcopter flight controller: error-state EKF, cascaded PID, a record/replay simulator, a routed 36 × 36 mm KiCad board and a 3-inch frame.",
-    category: "Hardware",
-    status: "Simulation only",
-    techStack: ["C++17", "CMake", "PlatformIO", "KiCad 9", "Freerouting", "Onshape", "Python", "Error-State EKF", "PID Control"],
-    shortSummary: "C++17 firmware with a 15-state error-state EKF fusing IMU and GPS, a closed-loop simulator with byte-exact record/replay, and a DRC-clean two-layer 36 × 36 mm board (Rev B) on the 30.5 × 30.5 mm M3 stack, with the GPS off-board on the mast. The 150 mm-wheelbase 3-inch frame comes to 233.6 g AUW, T/W 4.19 (CAD and bench figures). Verified in simulation and by ERC/DRC only; not flown or fabricated.",
-    fullExplanation: "See the dedicated page.",
-    keyFeatures: [],
-    whyItMatters: "",
-    featured: false,
-    imagePaths: ["/images/projects/flight-controller/board-revb-top.png"],
-    links: [{ label: "View Code", url: "https://github.com/k21december/flight-controller" }]
   }
 ];
 

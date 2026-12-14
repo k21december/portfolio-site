@@ -13,10 +13,10 @@ export function Navbar() {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 border-b border-white/5 bg-background/60 backdrop-blur-md">
       <div className="container mx-auto px-6 h-16 flex items-center justify-between max-w-5xl">
-        <Link href="/" className="text-xl font-medium tracking-tight hover:text-primary transition-colors">
-          Krishaan&apos;s Portfolio
+        <Link href="/" className="text-base sm:text-xl font-medium tracking-tight whitespace-nowrap hover:text-primary transition-colors">
+          Krishaan Somwanshi
         </Link>
-        <nav className="hidden md:flex items-center gap-8">
+        <nav className="flex items-center gap-4 sm:gap-8">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
