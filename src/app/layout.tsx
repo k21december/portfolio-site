@@ -13,17 +13,17 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Portfolio | Selected Works",
-  description: "Personal portfolio highlighting software and hardware engineering projects.",
+  title: "Krishaan Somwanshi | Portfolio",
+  description: "Computer Engineering student at Northeastern. Software, quantitative modeling and hardware projects.",
   openGraph: {
-    title: "Portfolio | Selected Works",
-    description: "Personal portfolio highlighting software and hardware engineering projects.",
+    title: "Krishaan Somwanshi | Portfolio",
+    description: "Computer Engineering student at Northeastern. Software, quantitative modeling and hardware projects.",
     images: ["/images/og-default.png"],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Portfolio | Selected Works",
-    description: "Personal portfolio highlighting software and hardware engineering projects.",
+    title: "Krishaan Somwanshi | Portfolio",
+    description: "Computer Engineering student at Northeastern. Software, quantitative modeling and hardware projects.",
     images: ["/images/og-default.png"],
   },
 };

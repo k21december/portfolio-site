@@ -9,7 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Metadata } from "next";
 
 export function generateStaticParams() {
-  return getAllProjects().map((p) => ({ slug: p.slug }));
+  // flight-controller has its own static route at /work/flight-controller.
+  return getAllProjects().filter((p) => p.slug !== "flight-controller").map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -61,12 +62,12 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         </div>
 
         {heroImage && (
-          <div className="relative aspect-[2/1] w-full bg-white/5 rounded-3xl overflow-hidden mb-16 border border-white/10 shadow-2xl">
+          <div className="relative aspect-video w-full bg-white/5 rounded-3xl overflow-hidden mb-16 border border-white/10 shadow-2xl">
             <Image
               src={heroImage}
               alt={project.title}
               fill
-              className="object-cover"
+              className="object-contain"
               priority
             />
           </div>
@@ -76,7 +77,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           <div className="space-y-16">
             <section>
               <h2 className="text-2xl font-semibold tracking-tight mb-6">Overview</h2>
-              <div className="prose prose-invert prose-lg text-muted-foreground leading-relaxed">
+              <div className="space-y-5 text-lg text-muted-foreground leading-relaxed">
                 {project.fullExplanation.split('\n\n').map((paragraph, i) => (
                   <p key={i}>{paragraph}</p>
                 ))}

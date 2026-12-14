@@ -40,7 +40,7 @@ export default function AboutPage() {
         
         <section className="mb-16">
           <p className="text-lg text-muted-foreground leading-relaxed">
-            I’m an Electrical and Computer Engineering student at Northeastern University with a minor in Accounting. My work spans embedded systems, robotics, control, hardware integration, and full-stack product development, alongside data science research involving state-space models, Kalman filtering, and longitudinal biological data.
+            I’m a Computer Engineering student at Northeastern University with a minor in Business Administration. My work spans embedded systems, robotics, control, hardware integration, and full-stack product development, alongside data science research involving state-space models, Kalman filtering, and longitudinal biological data.
           </p>
         </section>
 
@@ -106,11 +106,11 @@ export default function AboutPage() {
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center p-6 border border-white/10 rounded-2xl bg-white/5">
             <div>
               <h3 className="text-lg font-medium text-foreground">Northeastern University</h3>
-              <p className="text-muted-foreground mt-1">B.S. Electrical and Computer Engineering</p>
-              <p className="text-muted-foreground text-sm">Minor in Accounting</p>
+              <p className="text-muted-foreground mt-1">B.S. Computer Engineering</p>
+              <p className="text-muted-foreground text-sm">Minor in Business Administration</p>
             </div>
             <div className="mt-4 sm:mt-0 text-right">
-              <span className="inline-flex px-3 py-1 bg-white/10 text-foreground text-sm font-medium rounded-full">Expected 2028</span>
+              <span className="inline-flex px-3 py-1 bg-white/10 text-foreground text-sm font-medium rounded-full">Expected May 2029</span>
             </div>
           </div>
         </section>
